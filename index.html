@@ -1,0 +1,32 @@
+<h3 align="left">YouTube Playing 📺</h3>
+<div id="youtube-widget">
+  <a id="youtube-link" href="#" target="_blank">
+    <img id="youtube-thumbnail" src="#" alt="YouTube Thumbnail" width="300">
+    <p id="youtube-title">Loading...</p>
+  </a>
+</div>
+
+<script>
+  async function fetchYouTubeData() {
+    const API_KEY = 'AIzaSyBBEaUIJYlZnZ2ew5f_TN1vzOjLkdmdsps'; // Replace with your API key
+    const CHANNEL_ID = 'UChvMyNsDVVPTXfmMzy0JCBA'; // Replace with your Channel ID
+    const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${CHANNEL_ID}&order=date&type=video&maxResults=1&key=${API_KEY}`;
+    
+    try {
+      const response = await fetch(url);
+      const data = await response.json();
+      const video = data.items[0];
+      const videoId = video.id.videoId;
+      const videoSnippet = video.snippet;
+
+      document.getElementById('youtube-link').href = `https://www.youtube.com/watch?v=${videoId}`;
+      document.getElementById('youtube-thumbnail').src = videoSnippet.thumbnails.default.url;
+      document.getElementById('youtube-title').innerText = videoSnippet.title;
+    } catch (error) {
+      console.error('Failed to fetch YouTube data:', error);
+      document.getElementById('youtube-title').innerText = 'Error loading video!';
+    }
+  }
+
+  fetchYouTubeData();
+</script>
