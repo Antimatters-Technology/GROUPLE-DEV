@@ -14,14 +14,23 @@
     
     try {
       const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
       const data = await response.json();
-      const video = data.items[0];
-      const videoId = video.id.videoId;
-      const videoSnippet = video.snippet;
 
-      document.getElementById('youtube-link').href = `https://www.youtube.com/watch?v=${videoId}`;
-      document.getElementById('youtube-thumbnail').src = videoSnippet.thumbnails.default.url;
-      document.getElementById('youtube-title').innerText = videoSnippet.title;
+      // Check if items array is empty
+      if (data.items && data.items.length > 0) {
+        const video = data.items[0];
+        const videoId = video.id.videoId;
+        const videoSnippet = video.snippet;
+
+        document.getElementById('youtube-link').href = `https://www.youtube.com/watch?v=${videoId}`;
+        document.getElementById('youtube-thumbnail').src = videoSnippet.thumbnails.default.url;
+        document.getElementById('youtube-title').innerText = videoSnippet.title;
+      } else {
+        document.getElementById('youtube-title').innerText = 'No videos found!';
+      }
     } catch (error) {
       console.error('Failed to fetch YouTube data:', error);
       document.getElementById('youtube-title').innerText = 'Error loading video!';
