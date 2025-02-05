@@ -1,30 +1,35 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 
-
-const Home = () => {
+export default function Home() {
   const [products, setProducts] = useState([]);
-console.log(products)
-    useEffect(() => {
-        const fetchProducts = async () => {
-            const response = await fetch('/api/products');
-            const data = await response.json();
-            console.log("yeh response",response)
-            setProducts(data);
-        };
 
-        fetchProducts();
-    }, []);
+  useEffect(() => {
+    fetch("/api/products")
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data)) {
+          setProducts(data);
+        } else {
+          console.error("Invalid data format:", data);
+        }
+      })
+      .catch((error) => console.error("Fetch error:", error));
+  }, []);
 
   return (
     <div>
-            <h1>Products</h1>
-            <ul>
-                {products.map((product) => (
-                    <li key={product._id}>{product.resturantName} - ${product.uniqueCode}</li>
-                ))}
-            </ul>
-        </div>
+      <h1>Product List</h1>
+      <ul>
+        {products.length > 0 ? (
+          products.map((product) => (
+            <li key={product._id}>
+              {product.restarantName} - ${product.uniqueCode}
+            </li>
+          ))
+        ) : (
+          <p>No products available</p>
+        )}
+      </ul>
+    </div>
   );
-};
-
-export default Home;
+}
